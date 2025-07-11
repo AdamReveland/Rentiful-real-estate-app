@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect } from "react";
 import { Amplify } from "aws-amplify";
 
