@@ -24,9 +24,9 @@ declare global {
 }
 
 // AWS Cognito configuration
-const COGNITO_REGION = process.env.AWS_REGION || "us-east-1";
+const COGNITO_REGION = process.env.COGNITO_REGION;
 const COGNITO_USER_POOL_ID = process.env.COGNITO_USER_POOL_ID;
-const COGNITO_CLIENT_ID = process.env.COGNITO_CLIENT_ID;
+const COGNITO_CLIENT_ID = process.env.COGNITO_USER_POOL_CLIENT_ID;
 
 if (!COGNITO_USER_POOL_ID || !COGNITO_CLIENT_ID) {
   throw new Error("Missing required Cognito environment variables");
@@ -71,13 +71,21 @@ const verifyToken = async (token: string): Promise<DecodedToken> => {
       {
         algorithms: ["RS256"],
         issuer: `https://cognito-idp.${COGNITO_REGION}.amazonaws.com/${COGNITO_USER_POOL_ID}`,
-        audience: COGNITO_CLIENT_ID,
       },
       (err, decoded) => {
         if (err) {
           reject(err);
         } else {
-          resolve(decoded as DecodedToken);
+          if (
+            decoded &&
+            typeof decoded === "object" &&
+            "client_id" in decoded &&
+            decoded.client_id !== COGNITO_CLIENT_ID
+          ) {
+            reject(new Error("Invalid client_id in access token"));
+          } else {
+            resolve(decoded as DecodedToken);
+          }
         }
       }
     );
@@ -86,11 +94,16 @@ const verifyToken = async (token: string): Promise<DecodedToken> => {
 
 // TODO:Configure roles as AWS Cognito groups
 export const authMiddleware = (allowedRoles: string[]) => {
-  return async (req: Request, res: Response, next: NextFunction) => {
+  return async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ message: "Authorization header required" });
+      res.status(401).json({ message: "Authorization header required" });
+      return;
     }
 
     const token = authHeader.split(" ")[1];
@@ -101,35 +114,44 @@ export const authMiddleware = (allowedRoles: string[]) => {
 
       // Check token use (should be 'access' for API calls)
       if (decoded.token_use !== "access") {
-        return res
+        res
           .status(401)
           .json({ message: "Invalid token type. Access token required." });
+        return;
       }
 
       // Extract user information
-      const userRole = decoded["custom:role"] || "";
-      // const userGroups = decoded["cognito:groups"] || [];
+      const userGroups = decoded["cognito:groups"] || [];
+      const hasGroupAccess = userGroups.some((group) =>
+        allowedRoles.includes(group.toLowerCase())
+      );
+
+      if (!hasGroupAccess) {
+        res.status(403).json({ message: "Access Denied" });
+        return;
+      }
+
+      let userRole = "user";
+
+      if (userGroups.length > 0 && userGroups.includes("tenant")) {
+        userRole = "tenant";
+      } else if (userGroups.length > 0 && userGroups.includes("manager")) {
+        userRole = "manager";
+      }
 
       req.user = {
         id: decoded.sub,
         role: userRole,
-        // groups: userGroups,
       };
 
+      console.log("user role:", userRole.toLowerCase());
+      console.log("allowed roles:", allowedRoles);
       // Check if user has required role or is in required groups
-      const hasRoleAccess = allowedRoles.includes(userRole.toLowerCase());
-      // const hasGroupAccess = userGroups.some((group) =>
-      //   allowedRoles.includes(group.toLowerCase())
-      // );
-
-      if (!hasRoleAccess) {
-        return res.status(403).json({ message: "Access Denied" });
-      }
-
       next();
     } catch (error) {
       console.error("Token verification error:", error);
-      return res.status(401).json({ message: "Invalid or expired token" });
+      res.status(401).json({ message: "Invalid or expired token" });
+      return;
     }
   };
 };

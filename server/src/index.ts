@@ -5,6 +5,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 /* ROUTE IMPORT */
+import tenantRoutes from "./routes/tenantsRoutes";
+import { authMiddleware } from "./middleware/authMiddleware";
 
 /* CONFIGURATIONS */
 dotenv.config();
@@ -18,9 +20,7 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cors());
 
 /* ROUTES */
-app.get("/", (req, res) => {
-  res.send("This is home route");
-});
+app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
 
 /* SERVER */
 const port = Number(process.env.PORT) || 3002;
