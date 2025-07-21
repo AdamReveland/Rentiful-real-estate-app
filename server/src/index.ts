@@ -6,6 +6,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 /* ROUTE IMPORT */
 import tenantRoutes from "./routes/tenantsRoutes";
+import managerRoutes from "./routes/managersRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 
 /* CONFIGURATIONS */
@@ -21,6 +22,7 @@ app.use(cors());
 
 /* ROUTES */
 app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
+app.use("/managers", authMiddleware(["manager"]), managerRoutes);
 
 /* SERVER */
 const port = Number(process.env.PORT) || 3002;
