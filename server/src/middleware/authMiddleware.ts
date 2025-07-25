@@ -1,15 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import jwksClient from "jwks-rsa";
-
-interface DecodedToken extends JwtPayload {
-  sub: string;
-  "cognito:groups"?: string[];
-  "custom:role"?: string;
-  token_use: string;
-  iss: string;
-  aud: string;
-}
+import { DecodedToken } from "../types/auth.types";
 
 declare global {
   namespace Express {

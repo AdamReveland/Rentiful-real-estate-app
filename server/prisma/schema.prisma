@@ -109,7 +109,7 @@ model Tenant {
   id          Int    @id @default(autoincrement())
   cognitoId   String @unique
   name        String
-  email       String
+  email       String @unique
   phoneNumber String
 
   properties   Property[]    @relation("TenantProperties")
