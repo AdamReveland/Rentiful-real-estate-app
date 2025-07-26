@@ -8,6 +8,7 @@ import morgan from "morgan";
 import tenantRoutes from "./routes/tenantsRoutes";
 import managerRoutes from "./routes/managersRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
+import { errorHandler } from "./middleware/errorHandler";
 
 /* CONFIGURATIONS */
 dotenv.config();
@@ -23,6 +24,9 @@ app.use(cors());
 /* ROUTES */
 app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
 app.use("/managers", authMiddleware(["manager"]), managerRoutes);
+
+// Error handling middleware
+app.use(errorHandler);
 
 /* SERVER */
 const port = Number(process.env.PORT) || 3002;

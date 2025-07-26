@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { UpdateTenantData } from "../types/tenant.types";
+import { UpdateTenantData, CreateTenantData } from "../types/tenant.types";
 
 const prisma = new PrismaClient();
 
@@ -12,4 +12,8 @@ export const updateTenantById = (cognitoId: string, data: UpdateTenantData) => {
     where: { cognitoId },
     data,
   });
+};
+
+export const createTenant = (data: CreateTenantData) => {
+  return prisma.tenant.create({ data });
 };
