@@ -16,23 +16,30 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (authUser) {
+    // Wait until the auth status is resolved before doing anything.
+    if (authLoading) {
+      return;
+    }
+
+    if (authUser?.userRole) {
       const userRole = authUser.userRole?.toLowerCase();
       if (
         (userRole === "manager" && pathname.startsWith("/tenants")) ||
         (userRole === "tenant" && pathname.startsWith("/managers"))
       ) {
-        router.push(
+        const destination =
           userRole === "manager"
             ? "/managers/properties"
-            : "/tenants/favorites",
-          { scroll: false }
-        );
+            : "/tenants/favorites";
+        router.push(destination, { scroll: false });
       } else {
         setIsLoading(false);
       }
+    } else {
+      // If there's no user, we are done loading.
+      setIsLoading(false);
     }
-  }, [authUser, router, pathname]);
+  }, [authUser, authLoading, router, pathname]);
 
   if (authLoading || isLoading) return <>Loading...</>;
   if (!authUser?.userRole) return null;

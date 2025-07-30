@@ -20,14 +20,23 @@ export const createManager = async (
   next: NextFunction
 ) => {
   const { cognitoId, name, email, phoneNumber } = req.body;
-  const manager = await managerService.createManager({
-    cognitoId,
-    name,
-    email,
-    phoneNumber,
-  });
-  if (!manager) throw new AppError("Failed to create manager", 500);
-  res.status(201).json(manager);
+  try {
+    const manager = await managerService.createManager({
+      cognitoId,
+      name,
+      email,
+      phoneNumber,
+    });
+    res.status(201).json(manager);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        const field = (error.meta?.target as string[])?.[0] || "field";
+        throw new AppError(`This ${field} is already in use.`, 409);
+      }
+    }
+    next(error);
+  }
 };
 
 export const updateManager = async (

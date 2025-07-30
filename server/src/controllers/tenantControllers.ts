@@ -21,19 +21,23 @@ export const createTenant = async (
   next: NextFunction
 ) => {
   const { cognitoId, name, email, phoneNumber } = req?.body;
-
-  const tenant = await tenantService.createTenant({
-    cognitoId,
-    name,
-    email,
-    phoneNumber,
-  });
-
-  if (!tenant) {
-    throw new AppError("Failed to create tenant", 500);
+  try {
+    const tenant = await tenantService.createTenant({
+      cognitoId,
+      name,
+      email,
+      phoneNumber,
+    });
+    res.status(201).json(tenant);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        const field = (error.meta?.target as string[])?.[0] || "field";
+        throw new AppError(`This ${field} is already in use.`, 409);
+      }
+    }
+    next(error);
   }
-
-  res.status(201).json(tenant);
 };
 
 export const updateTenant = async (

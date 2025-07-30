@@ -42,7 +42,7 @@ export const validateCognitoIdParam = (
 ) => {
   const result = idParamSchema.safeParse(req.params);
   if (!result.success) {
-    return next(new AppError("Invalid tenant ID", 400));
+    throw new AppError("Invalid ID", 400);
   }
   req.params = result.data;
   next();
