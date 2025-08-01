@@ -25,8 +25,8 @@ const Navbar = () => {
     pathname.includes("/managers") || pathname.includes("/tenants");
 
   const handleSignOut = async () => {
-    await signOut();
-    window.location.href = "/";
+    await signOut({ global: true });
+    router.push("/signin");
   };
   return (
     <div

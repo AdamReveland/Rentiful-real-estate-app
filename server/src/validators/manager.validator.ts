@@ -10,7 +10,7 @@ export const updateManagerSchema = z
     email: z.email("Invalid email address").optional(),
     phoneNumber: z
       .string()
-      .regex(/^\+[1-9]\d{1,14}$/, "Invalid phone number format")
+      .regex(/^\+[1-9]\d{1,14}$/, "Invalid phone number format")
       .optional(),
   })
   .strict();
