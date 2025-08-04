@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { idParamSchema, validateIdParam } from "./commonValidators";
 
+/**
+ * Validation schema for updating an existing manager's information.
+ * All fields are optional to support partial updates.
+ * @type {z.ZodObject}
+ * @since 1.0.0
+ */
 export const updateManagerSchema = z
   .object({
     name: z
@@ -15,6 +21,12 @@ export const updateManagerSchema = z
   })
   .strict();
 
+/**
+ * Validation schema for creating a new manager.
+ * Cognito ID, name, and email are required fields.
+ * @type {z.ZodObject}
+ * @since 1.0.0
+ */
 export const createManagerSchema = z
   .object({
     cognitoId: z.string().min(1, "Cognito ID is required"),
