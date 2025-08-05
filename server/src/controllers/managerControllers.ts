@@ -3,6 +3,14 @@ import { Prisma } from "@prisma/client";
 import { AppError } from "../middleware/errorHandler";
 import * as managerService from "../services/manager.service";
 
+/**
+ * Retrieves a manager by their Cognito ID
+ * @param {Request} req - Express request object containing cognitoId in params
+ * @param {Response} res - Express response object
+ * @param {NextFunction} next - Express next function for error handling
+ * @throws {AppError} 404 when manager is not found
+ * @since 1.0.0
+ */
 export const getManager = async (
   req: Request,
   res: Response,
@@ -14,6 +22,14 @@ export const getManager = async (
   res.json(manager);
 };
 
+/**
+ * Creates a new manager in the system
+ * @param {Request} req - Express request object containing manager data in body
+ * @param {Response} res - Express response object
+ * @param {NextFunction} next - Express next function for error handling
+ * @throws {AppError} 409 when email or other unique field is already in use
+ * @since 1.0.0
+ */
 export const createManager = async (
   req: Request,
   res: Response,
@@ -39,6 +55,16 @@ export const createManager = async (
   }
 };
 
+/**
+ * Updates an existing manager's information
+ * @param {Request} req - Express request object containing cognitoId in params and update data in body
+ * @param {Response} res - Express response object
+ * @param {NextFunction} next - Express next function for error handling
+ * @throws {AppError} 404 when manager is not found
+ * @throws {AppError} 403 when user tries to update another user's profile
+ * @throws {AppError} 409 when email or other unique field is already in use
+ * @since 1.0.0
+ */
 export const updateManager = async (
   req: Request,
   res: Response,

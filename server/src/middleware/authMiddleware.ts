@@ -3,6 +3,9 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import jwksClient from "jwks-rsa";
 import { DecodedToken } from "../types/auth.types";
 
+/**
+ * Extends Express Request interface to include user authentication data
+ */
 declare global {
   namespace Express {
     interface Request {
@@ -24,12 +27,21 @@ if (!COGNITO_USER_POOL_ID || !COGNITO_CLIENT_ID) {
   throw new Error("Missing required Cognito environment variables");
 }
 
-// JWKS client for fetching public keys
+/**
+ * JWKS client for fetching public keys from AWS Cognito
+ * Used to verify JWT token signatures
+ */
 const client = jwksClient({
   jwksUri: `https://cognito-idp.${COGNITO_REGION}.amazonaws.com/${COGNITO_USER_POOL_ID}/.well-known/jwks.json`,
 });
 
-// Get signing key from JWKS
+/**
+ * Retrieves the signing key from JWKS for JWT verification
+ * @param {string} kid - Key ID from JWT header
+ * @returns {Promise<string>} The public signing key
+ * @throws {Error} When key cannot be retrieved or is not found
+ * @since 1.0.0
+ */
 const getSigningKey = (kid: string): Promise<string> => {
   return new Promise((resolve, reject) => {
     client.getSigningKey(kid, (err, key) => {
@@ -45,7 +57,13 @@ const getSigningKey = (kid: string): Promise<string> => {
   });
 };
 
-// Verify JWT token
+/**
+ * Verifies JWT token against AWS Cognito public keys
+ * @param {string} token - The JWT token to verify
+ * @returns {Promise<DecodedToken>} Decoded and verified token payload
+ * @throws {Error} When token is invalid, expired, or has wrong client_id
+ * @since 1.0.0
+ */
 const verifyToken = async (token: string): Promise<DecodedToken> => {
   const decoded = jwt.decode(token, { complete: true }) as any;
 
@@ -84,7 +102,19 @@ const verifyToken = async (token: string): Promise<DecodedToken> => {
   });
 };
 
-// TODO:Configure roles as AWS Cognito groups
+/**
+ * Authentication middleware factory that creates role-based access control
+ * @param {string[]} allowedRoles - Array of roles that are allowed to access the route
+ * @returns {Function} Express middleware function for authentication and authorization
+ * @throws {401} When authorization header is missing or token is invalid
+ * @throws {403} When user doesn't have required role access
+ * @since 1.0.0
+ * @todo Configure roles as AWS Cognito groups
+ * 
+ * @example
+ * // Allow only managers to access this route
+ * router.get('/admin', authMiddleware(['manager']), adminHandler);
+ */
 export const authMiddleware = (allowedRoles: string[]) => {
   return async (
     req: Request,

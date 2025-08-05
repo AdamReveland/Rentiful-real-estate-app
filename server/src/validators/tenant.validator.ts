@@ -2,8 +2,10 @@ import { z } from "zod";
 import { idParamSchema, validateIdParam } from "./commonValidators";
 
 /**
- * Schema for updating an existing tenant's information
- * All fields are optional to support partial updates
+ * Validation schema for updating an existing tenant's information.
+ * All fields are optional to support partial updates.
+ * @type {z.ZodObject}
+ * @since 1.0.0
  */
 export const updateTenantSchema = z
   .object({
@@ -20,8 +22,10 @@ export const updateTenantSchema = z
   .strict();
 
 /**
- * Schema for creating a new tenant
- * Cognito ID, name, and email are required fields
+ * Validation schema for creating a new tenant.
+ * Cognito ID, name, and email are required fields.
+ * @type {z.ZodObject}
+ * @since 1.0.0
  */
 export const createTenantSchema = z
   .object({
