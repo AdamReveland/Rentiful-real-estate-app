@@ -109,8 +109,6 @@ const verifyToken = async (token: string): Promise<DecodedToken> => {
  * @throws {401} When authorization header is missing or token is invalid
  * @throws {403} When user doesn't have required role access
  * @since 1.0.0
- * @todo Configure roles as AWS Cognito groups
- * 
  * @example
  * // Allow only managers to access this route
  * router.get('/admin', authMiddleware(['manager']), adminHandler);
