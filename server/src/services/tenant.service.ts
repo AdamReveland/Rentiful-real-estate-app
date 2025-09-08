@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { UpdateTenantData, CreateTenantData } from "../types/tenant.types";
+import { wktToGeoJSON } from "@terraformer/wkt";
 
 const prisma = new PrismaClient();
 
@@ -37,4 +38,37 @@ export const updateTenantById = (cognitoId: string, data: UpdateTenantData) => {
  */
 export const createTenant = (data: CreateTenantData) => {
   return prisma.tenant.create({ data });
+};
+
+export const getCurrentResidences = async (cognitoId: string) => {
+  const residences = await prisma.property.findMany({
+    where: { tenants: { some: { cognitoId } } },
+    include: {
+      location: true,
+    },
+  });
+
+  const residencesWithFormattedLocation = await Promise.all(
+    residences.map(async (property) => {
+      const coordinates: { coordinates: string }[] =
+        await prisma.$queryRaw`SELECT ST_asText(coordinates) as coordinates from "Location" where id = ${property.location.id}`;
+
+      const geoJSON: any = wktToGeoJSON(coordinates[0]?.coordinates || "");
+      const longitude = geoJSON.coordinates[0];
+      const latitude = geoJSON.coordinates[1];
+
+      return {
+        ...property,
+        location: {
+          ...property.location,
+          coordinates: {
+            longitude,
+            latitude,
+          },
+        },
+      };
+    })
+  );
+
+  return residencesWithFormattedLocation;
 };

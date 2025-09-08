@@ -4,6 +4,7 @@ import {
   getTenant,
   createTenant,
   updateTenant,
+  getCurrentResidences,
 } from "../controllers/tenantControllers";
 import {
   validateData,
@@ -16,6 +17,11 @@ import {
 
 const router = Router();
 router.get("/:cognitoId", validateCognitoIdParam, getTenant);
+router.get(
+  "/residences/:cognitoId",
+  validateCognitoIdParam,
+  getCurrentResidences
+);
 router.post("/", validateData(createTenantSchema), createTenant);
 router.put(
   "/:cognitoId",

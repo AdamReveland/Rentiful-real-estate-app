@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import { Prisma } from "@prisma/client";
 import { AppError } from "../middleware/errorHandler";
 import * as managerService from "../services/manager.service";
+import { Prisma } from "@prisma/client";
 
 /**
  * Retrieves a manager by their Cognito ID
@@ -96,6 +96,28 @@ export const updateManager = async (
         throw new AppError(`This ${field} is already in use.`, 409);
       }
     }
+    next(error);
+  }
+};
+
+/**
+ * Retrieves all properties managed by a specific manager
+ * @param {Request} req - Express request object containing cognitoId in params
+ * @param {Response} res - Express response object
+ * @param {NextFunction} next - Express next function for error handling
+ * @throws {AppError} 500 when service operation fails
+ * @since 1.0.0
+ */
+export const getManagerProperties = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { cognitoId } = req.params;
+    const properties = await managerService.getManagerProperties(cognitoId);
+    res.json(properties);
+  } catch (error) {
     next(error);
   }
 };

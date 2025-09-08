@@ -101,3 +101,53 @@ export const updateTenant = async (
     next(error); // Passing unhandled errors to the error handler
   }
 };
+
+export const getCurrentResidences = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { cognitoId } = req.params;
+    const residences = await tenantService.getCurrentResidences(cognitoId);
+    res.json(residences);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addFavoriteProperty = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const { cognitoId, propertyId } = req.params;
+    const tenant = tenantService.findTenantById(cognitoId);
+
+    if (!tenant) {
+      throw new AppError("tenant not found", 404);
+    }
+
+    const propertyIdNumber = Number(propertyId);
+    const existingFavorites = tenant.favorites || [];
+
+    if (!existingFavorites.some((fav) => fav.id === propertyIdNumber)) {
+      const updatedTenant = await prisma.tenant.update({
+        where: { cognitoId },
+        data: {
+          favorites: {
+            connect: { id: propertyIdNumber },
+          },
+        },
+        include: { favorites: true },
+      });
+      res.json(updatedTenant);
+    } else {
+      res.status(409).json({ message: "Property already added as favorite" });
+    }
+  } catch (error: any) {
+    res
+      .status(500)
+      .json({ message: `Error adding favorite property: ${error.message}` });
+  }
+};
