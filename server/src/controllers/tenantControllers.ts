@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { AppError } from "../middleware/errorHandler";
 import * as tenantService from "../services/tenant.service";
+import th from "zod/v4/locales/th.js";
 
 /**
  * Retrieves a tenant by their Cognito ID
@@ -122,7 +123,7 @@ export const addFavoriteProperty = async (
 ): Promise<void> => {
   try {
     const { cognitoId, propertyId } = req.params;
-    const tenant = tenantService.findTenantById(cognitoId);
+    const tenant = await tenantService.findTenantWithFavorites(cognitoId);
 
     if (!tenant) {
       throw new AppError("tenant not found", 404);
@@ -132,22 +133,41 @@ export const addFavoriteProperty = async (
     const existingFavorites = tenant.favorites || [];
 
     if (!existingFavorites.some((fav) => fav.id === propertyIdNumber)) {
-      const updatedTenant = await prisma.tenant.update({
-        where: { cognitoId },
-        data: {
-          favorites: {
-            connect: { id: propertyIdNumber },
-          },
-        },
-        include: { favorites: true },
-      });
+      const updatedTenant = await tenantService.addFavoriteProperty(
+        cognitoId,
+        propertyIdNumber
+      );
+
       res.json(updatedTenant);
     } else {
-      res.status(409).json({ message: "Property already added as favorite" });
+      throw new AppError("Property already added as favorite", 409);
     }
   } catch (error: any) {
-    res
-      .status(500)
-      .json({ message: `Error adding favorite property: ${error.message}` });
+    throw new AppError(
+      `Failed to add favorite property: ${error.message}`,
+      500
+    );
+  }
+};
+
+export const removeFavoriteProperty = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const { cognitoId, propertyId } = req.params;
+    const propertyIdNumber = Number(propertyId);
+
+    const updatedTenant = await tenantService.removeFavoriteProperty(
+      cognitoId,
+      propertyIdNumber
+    );
+
+    res.json(updatedTenant);
+  } catch (err: any) {
+    throw new AppError(
+      `Failed to remove favorite property: ${err.message}`,
+      500
+    );
   }
 };

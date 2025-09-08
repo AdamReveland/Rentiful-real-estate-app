@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Prisma } from "@prisma/client";
 import { UpdateTenantData, CreateTenantData } from "../types/tenant.types";
 import { wktToGeoJSON } from "@terraformer/wkt";
 
@@ -7,11 +7,59 @@ const prisma = new PrismaClient();
 /**
  * Finds a tenant by their Cognito ID
  * @param {string} cognitoId - The Cognito ID of the tenant
+ * @param {Prisma.TenantInclude} include - Optional include object for relations
  * @returns {Promise<Tenant | null>} The tenant object or null if not found
  * @since 1.0.0
  */
 export const findTenantById = (cognitoId: string) => {
   return prisma.tenant.findUnique({ where: { cognitoId } });
+};
+
+/**
+ * Finds a tenant by their Cognito ID with favorites included
+ * @param {string} cognitoId - The Cognito ID of the tenant
+ * @returns {Promise<Tenant & {favorites: Property[]} | null>} The tenant object with favorites or null if not found
+ * @since 1.0.0
+ */
+export const findTenantWithFavorites = (cognitoId: string) => {
+  return prisma.tenant.findUnique({
+    where: { cognitoId },
+    include: { favorites: true },
+  });
+};
+
+/**
+ * Adds a property to tenant's favorites
+ * @param {string} cognitoId - The Cognito ID of the tenant
+ * @param {number} propertyId - The property ID to add to favorites
+ * @returns {Promise<Tenant & {favorites: Property[]}>} The updated tenant with favorites
+ * @since 1.0.0
+ */
+export const addFavoriteProperty = (cognitoId: string, propertyId: number) => {
+  return prisma.tenant.update({
+    where: { cognitoId },
+    data: {
+      favorites: {
+        connect: { id: propertyId },
+      },
+    },
+    include: { favorites: true },
+  });
+};
+
+export const removeFavoriteProperty = (
+  cognitoId: string,
+  propertyId: number
+) => {
+  return prisma.tenant.update({
+    where: { cognitoId },
+    data: {
+      favorites: {
+        disconnect: { id: propertyId },
+      },
+    },
+    include: { favorites: true },
+  });
 };
 
 /**
@@ -22,10 +70,15 @@ export const findTenantById = (cognitoId: string) => {
  * @throws {Error} When tenant is not found or update fails
  * @since 1.0.0
  */
-export const updateTenantById = (cognitoId: string, data: UpdateTenantData) => {
+export const updateTenantById = (
+  cognitoId: string,
+  data: UpdateTenantData,
+  include?: Prisma.TenantInclude
+) => {
   return prisma.tenant.update({
     where: { cognitoId },
     data,
+    include,
   });
 };
 

@@ -5,6 +5,8 @@ import {
   createTenant,
   updateTenant,
   getCurrentResidences,
+  addFavoriteProperty,
+  removeFavoriteProperty,
 } from "../controllers/tenantControllers";
 import {
   validateData,
@@ -23,10 +25,12 @@ router.get(
   getCurrentResidences
 );
 router.post("/", validateData(createTenantSchema), createTenant);
+router.post("/:cognitoId/favorites/:propertyId", addFavoriteProperty);
 router.put(
   "/:cognitoId",
   [validateCognitoIdParam, validateData(updateTenantSchema)],
   updateTenant
 );
+router.delete("/:cognitoId/favorites/:propertyId", removeFavoriteProperty);
 
 export default router;
