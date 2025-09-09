@@ -164,6 +164,22 @@ export const findPropertyById = async (id: number): Promise<any> => {
   }
 };
 
+export const getPropertyPriceAndDeposit = async (
+  id: number
+): Promise<{ pricePerMonth: number; securityDeposit: number } | null> => {
+  try {
+    return await prisma.property.findUnique({
+      where: { id },
+      select: {
+        pricePerMonth: true,
+        securityDeposit: true,
+      },
+    });
+  } catch (error: any) {
+    throw new AppError(`Failed to find property: ${error.message}`, 500);
+  }
+};
+
 /**
  * Service function to get property with coordinates
  * @param {any} property - Property object with location

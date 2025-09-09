@@ -11,6 +11,7 @@ import {
 import {
   validateData,
   validateCognitoIdParam,
+  validatePropertyIdParam,
 } from "../middleware/validationMiddleware";
 import {
   createTenantSchema,
@@ -31,6 +32,10 @@ router.put(
   [validateCognitoIdParam, validateData(updateTenantSchema)],
   updateTenant
 );
-router.delete("/:cognitoId/favorites/:propertyId", removeFavoriteProperty);
+router.delete(
+  "/:cognitoId/favorites/:propertyId",
+  [validateCognitoIdParam, validatePropertyIdParam],
+  removeFavoriteProperty
+);
 
 export default router;

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { idParamSchema, validateIdParam } from "./commonValidators";
 
 /**
  * Validation schema for updating an existing manager's information.

@@ -16,31 +16,3 @@ export const idParamSchema = z.object({
       "Invalid Cognito ID format"
     ),
 });
-
-/**
- * Express middleware to validate Cognito ID parameters in request URLs.
- * Validates the cognitoId parameter against the UUID format and passes
- * validation errors to the error handler.
- *
- * @param {Request} req - Express request object
- * @param {Response} res - Express response object
- * @param {NextFunction} next - Express next function
- * @throws {AppError} When Cognito ID format is invalid
- * @since 1.0.0
- *
- * @example
- * // Use as route middleware
- * router.get('/users/:cognitoId', validateIdParam, getUserHandler);
- */
-export const validateIdParam = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  const result = idParamSchema.safeParse(req.params);
-  if (!result.success) {
-    return next(new AppError("Invalid Cognito ID", 400));
-  }
-  req.params = result.data;
-  next();
-};
