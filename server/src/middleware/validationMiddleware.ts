@@ -2,8 +2,10 @@
 import { Request, Response, NextFunction } from "express";
 import { z, ZodError } from "zod";
 import { AppError } from "./errorHandler";
-import { idParamSchema } from "../validators/commonValidators";
-import { propertyIdSchema } from "../validators/property.validator";
+import {
+  cognitoIdParamSchema,
+  uniqueIdSchema,
+} from "../validators/commonValidators";
 
 /**
  * Creates a middleware function to validate request body data against a Zod schema
@@ -67,7 +69,7 @@ export const validateCognitoIdParam = (
   next: NextFunction
 ) => {
   const paramToValidate = { id: req.params.cognitoId };
-  const result = idParamSchema.safeParse(paramToValidate);
+  const result = cognitoIdParamSchema.safeParse(paramToValidate);
   if (!result.success) {
     throw new AppError("Invalid ID", 400);
   }
@@ -76,35 +78,44 @@ export const validateCognitoIdParam = (
 };
 
 /**
- * Express middleware to validate property ID parameter in request URLs
- * Validates the propertyId parameter and ensures it's a positive integer
+ * Express middleware to validate unique ID parameter in request URLs
+ * Validates the uniqueId parameter and ensures it's a positive integer
  * @param {Request} req - Express request object
  * @param {Response} res - Express response object
  * @param {NextFunction} next - Express next function
- * @throws {AppError} 400 when property ID format is invalid
+ * @throws {AppError} 400 when unique ID format is invalid
  * @since 1.0.0
  *
  * @example
  * // Use as route middleware
- * router.get('/properties/:propertyId', validatePropertyIdParam, getPropertyHandler);
+ * router.get('/properties/:propertyId', validateUniqueIdParam, getPropertyHandler);
  */
-export const validatePropertyIdParam = (
+export const validateUniqueIdParam = (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const paramToValidate = { id: req.params.propertyId };
-    const result = propertyIdSchema.safeParse(paramToValidate);
+    let paramToValidate;
+
+    if (req.params.leaseId) {
+      paramToValidate = { id: req.params.leaseId };
+    } else if (req.params.propertyId) {
+      paramToValidate = { id: req.params.propertyId };
+    } else if (req.params.applicationId) {
+      paramToValidate = { id: req.params.applicationId };
+    }
+
+    const result = uniqueIdSchema.safeParse(paramToValidate);
     if (!result.success) {
       throw new AppError("Invalid ID", 400);
     }
     next();
   } catch (error) {
     if (error instanceof ZodError) {
-      const errorMessage = error.issues[0]?.message || "Invalid property ID";
+      const errorMessage = error.issues[0]?.message || "Invalid Unique ID";
       throw new AppError(errorMessage, 400);
     }
-    throw new AppError("Invalid property ID format", 400);
+    throw new AppError("Invalid Unique ID format", 400);
   }
 };

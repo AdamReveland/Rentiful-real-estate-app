@@ -1,20 +1,6 @@
 import { z } from "zod";
 
 /**
- * Schema for validating property ID parameter
- * Ensures the ID is a valid positive integer
- * @since 1.0.0
- */
-export const propertyIdSchema = z.object({
-  id: z
-    .string()
-    .min(1, "Property ID is required")
-    .regex(/^\d+$/, "Property ID must be a valid number")
-    .transform((val) => parseInt(val, 10))
-    .refine((val) => val > 0, "Property ID must be a positive integer"),
-});
-
-/**
  * Schema for validating property creation data
  * @since 1.0.0
  */
@@ -45,9 +31,13 @@ export const createPropertySchema = z.object({
   beds: z.string().regex(/^\d+$/, "Beds must be a valid number"),
   baths: z.string().regex(/^\d+(\.\d)?$/, "Baths must be a valid number"),
   squareFeet: z.string().regex(/^\d+$/, "Square feet must be a valid number"),
-  propertyType: z.enum(["Rooms", "Tinyhouse", "Apartment", "Villa"], {
-    message: "Property type must be one of: Rooms, Tinyhouse, Apartment, Villa",
-  }),
+  propertyType: z.enum(
+    ["Rooms", "Tinyhouse", "Apartment", "Villa", "Townhouse", "Cottage"],
+    {
+      message:
+        "Property type must be one of: Rooms, Tinyhouse, Apartment, Villa, Townhouse, Cottage",
+    }
+  ),
   amenities: z.string().optional(),
   highlights: z.string().optional(),
   isPetsAllowed: z.enum(["true", "false"], {
@@ -131,6 +121,5 @@ export const propertyFilterSchema = z.object({
 /**
  * Type definitions for property validation schemas
  */
-export type PropertyIdParams = z.infer<typeof propertyIdSchema>;
 export type CreatePropertyData = z.infer<typeof createPropertySchema>;
 export type PropertyFilterData = z.infer<typeof propertyFilterSchema>;

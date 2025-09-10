@@ -1,10 +1,15 @@
 import express from "express";
 import { authMiddleware } from "../middleware/authMiddleware";
 import { getLeasePayments, getLeases } from "../controllers/leaseControllers";
+import { validateUniqueIdParam } from "../middleware/validationMiddleware";
 
 const router = express.Router();
 
-router.get("/", getLeases);
-router.get("/:id/payments", getLeasePayments);
+router.get("/", [authMiddleware(["manager"])], getLeases);
+router.get(
+  "/:leaseId/payments",
+  [authMiddleware(["manager", "tenant"]), validateUniqueIdParam],
+  getLeasePayments
+);
 
 export default router;

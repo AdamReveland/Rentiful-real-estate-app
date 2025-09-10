@@ -11,7 +11,7 @@ import {
 import {
   validateData,
   validateCognitoIdParam,
-  validatePropertyIdParam,
+  validateUniqueIdParam,
 } from "../middleware/validationMiddleware";
 import {
   createTenantSchema,
@@ -26,7 +26,11 @@ router.get(
   getCurrentResidences
 );
 router.post("/", validateData(createTenantSchema), createTenant);
-router.post("/:cognitoId/favorites/:propertyId", addFavoriteProperty);
+router.post(
+  "/:cognitoId/favorites/:propertyId",
+  [validateCognitoIdParam, validateUniqueIdParam],
+  addFavoriteProperty
+);
 router.put(
   "/:cognitoId",
   [validateCognitoIdParam, validateData(updateTenantSchema)],
@@ -34,7 +38,7 @@ router.put(
 );
 router.delete(
   "/:cognitoId/favorites/:propertyId",
-  [validateCognitoIdParam, validatePropertyIdParam],
+  [validateCognitoIdParam, validateUniqueIdParam],
   removeFavoriteProperty
 );
 
