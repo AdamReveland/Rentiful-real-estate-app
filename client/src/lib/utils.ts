@@ -7,7 +7,7 @@ import { toast } from "sonner";
  * @param {...ClassValue[]} inputs - Class values to combine
  * @returns {string} Combined and optimized class string
  * @since 1.0.0
- * 
+ *
  * @example
  * cn('px-4 py-2', 'bg-blue-500', { 'text-white': true })
  * // Returns: 'px-4 py-2 bg-blue-500 text-white'
@@ -21,7 +21,7 @@ export function cn(...inputs: ClassValue[]) {
  * @param {string} str - The enum string to format
  * @returns {string} Formatted string with spaces
  * @since 1.0.0
- * 
+ *
  * @example
  * formatEnumString('WasherDryer') // Returns: 'Washer Dryer'
  */
@@ -35,7 +35,7 @@ export function formatEnumString(str: string) {
  * @param {boolean} isMin - Whether this is a minimum price (affects prefix/suffix)
  * @returns {string} Formatted price string
  * @since 1.0.0
- * 
+ *
  * @example
  * formatPriceValue(1500, true)  // Returns: '$1.5k+'
  * formatPriceValue(2000, false) // Returns: '<$2k'
@@ -55,7 +55,7 @@ export function formatPriceValue(value: number | null, isMin: boolean) {
  * @param {Record<string, any>} params - The parameters object to clean
  * @returns {Record<string, any>} Cleaned parameters object with only valid values
  * @since 1.0.0
- * 
+ *
  * @example
  * cleanParams({ name: 'John', age: null, city: '', type: 'any' })
  * // Returns: { name: 'John' }
@@ -94,7 +94,7 @@ type MutationMessages = {
  * @returns {Promise<T>} The result of the mutation function
  * @throws {Error} Re-throws the original error after displaying error toast
  * @since 1.0.0
- * 
+ *
  * @example
  * await withToast(
  *   updateUser({ id: 1, name: 'John' }),
