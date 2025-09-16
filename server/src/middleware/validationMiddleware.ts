@@ -23,28 +23,58 @@ export function validateData(schema: z.ZodObject<any, any>) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       if (Object.keys(req.body).length === 0) {
-        res.status(400).json({
-          success: false,
-          error: "Request body cannot be empty",
-        });
-        return;
+        throw new AppError("Request body cannot be empty", 400);
       }
       schema.parse(req.body);
       next();
     } catch (error) {
       if (error instanceof ZodError) {
-        const errorMessages = error.issues.map((issue: any) => ({
-          message: `${issue.path.join(".")} is ${issue.message}`,
-        }));
-        res.status(400).json({
-          success: false,
-          error: "Invalid data",
-          details: errorMessages,
-        });
+        const errorMessages = error.issues.map(
+          (issue: any) => `${issue.path.join(".")} is ${issue.message}`
+        );
+        throw new AppError(`Invalid data: ${errorMessages.join(", ")}`, 400);
+      } else if (error instanceof AppError) {
+        throw error; // Re-throw AppError as-is
       } else {
-        res
-          .status(500)
-          .json({ success: false, error: "Internal Server Error" });
+        console.error("Unexpected validation error:", error);
+        throw new AppError("Internal Server Error", 500);
+      }
+    }
+  };
+}
+
+/**
+ * Creates a middleware function to validate query parameters against a Zod schema
+ * Used for validating filter parameters, search queries, and other URL query parameters
+ * @param {z.ZodObject<any, any>} schema - Zod schema to validate against
+ * @returns {Function} Express middleware function for query parameter validation
+ * @throws {400} When query parameters fail validation
+ * @throws {500} When unexpected validation error occurs
+ * @since 1.0.0
+ *
+ * @example
+ * // Validate property filter parameters
+ * router.get('/properties', validateQuery(propertyFilterSchema), getPropertiesHandler);
+ */
+export function validateQuery(schema: z.ZodObject<any, any>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      schema.parse(req.query);
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const errorMessages = error.issues.map(
+          (issue: any) => `${issue.path.join(".")} is ${issue.message}`
+        );
+        throw new AppError(
+          `Invalid query parameters: ${errorMessages.join(", ")}`,
+          400
+        );
+      } else if (error instanceof AppError) {
+        throw error; // Re-throw AppError as-is
+      } else {
+        console.error("Unexpected query validation error:", error);
+        throw new AppError("Internal Server Error", 500);
       }
     }
   };
@@ -68,7 +98,7 @@ export const validateCognitoIdParam = (
   res: Response,
   next: NextFunction
 ) => {
-  const paramToValidate = { id: req.params.cognitoId };
+  const paramToValidate = { cognitoId: req.params.cognitoId };
   const result = cognitoIdParamSchema.safeParse(paramToValidate);
   if (!result.success) {
     throw new AppError("Invalid ID", 400);

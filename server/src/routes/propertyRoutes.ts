@@ -7,7 +7,10 @@ import {
 import multer from "multer";
 import { authMiddleware } from "../middleware/authMiddleware";
 import { validate } from "uuid";
-import { validateData } from "../middleware/validationMiddleware";
+import {
+  validateData,
+  validateQuery,
+} from "../middleware/validationMiddleware";
 import {
   createPropertySchema,
   propertyFilterSchema,
@@ -20,7 +23,7 @@ const router = express.Router();
 
 router.get(
   "/",
-  [authMiddleware(["manager", "tenant"]), validateData(propertyFilterSchema)],
+  [authMiddleware(["manager", "tenant"]), validateQuery(propertyFilterSchema)],
   getProperties
 );
 router.get("/:propertyId", authMiddleware(["manager", "tenant"]), getProperty);

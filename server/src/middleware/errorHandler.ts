@@ -33,7 +33,9 @@ export function errorHandler(
   const status = err.status || 500;
   const message = err.message || "Internal Server Error";
 
-  console.error(err);
+  console.log("Error Handler Middleware Invoked");
+  console.log("err", err);
+  console.error("err", err);
 
   res.status(status).json({
     success: false,

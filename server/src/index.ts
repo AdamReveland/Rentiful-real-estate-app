@@ -11,6 +11,7 @@ import { authMiddleware } from "./middleware/authMiddleware";
 import { errorHandler } from "./middleware/errorHandler";
 import leaseRoutes from "./routes/leaseRoutes";
 import applicationRoutes from "./routes/applicationRoutes";
+import propertyRoutes from "./routes/propertyRoutes";
 
 /* CONFIGURATIONS */
 dotenv.config();
@@ -28,6 +29,7 @@ app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
 app.use("/managers", authMiddleware(["manager"]), managerRoutes);
 app.use("/leases", authMiddleware(["manager", "tenant"]), leaseRoutes);
 app.use("/applications", applicationRoutes);
+app.use("/properties", propertyRoutes);
 
 // Error handling middleware
 app.use(errorHandler);

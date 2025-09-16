@@ -107,11 +107,13 @@ export const getProperties = async (query: any): Promise<any[]> => {
       const lng = parseFloat(longitude as string);
       const radiusInKilometers = 50; // 50km radius
 
+      // Use ST_DWithin with geography type for more accurate distance calculation
       whereConditions.push(
-        Prisma.sql`ST_Distance_Sphere(
-          l.coordinates::geometry,
-          ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)
-        ) <= ${radiusInKilometers * 1000}` // Convert to meters
+        Prisma.sql`ST_DWithin(
+          l.coordinates::geography,
+          ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography,
+          ${radiusInKilometers * 1000}
+        )`
       );
     }
 
