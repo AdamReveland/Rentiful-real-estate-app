@@ -103,7 +103,6 @@ export const validateCognitoIdParam = (
   if (!result.success) {
     throw new AppError("Invalid ID", 400);
   }
-  req.params = result.data;
   next();
 };
 
@@ -128,6 +127,7 @@ export const validateUniqueIdParam = (
   try {
     let paramToValidate;
 
+    console.log("Request params:", req.params.propertyId);
     if (req.params.leaseId) {
       paramToValidate = { id: req.params.leaseId };
     } else if (req.params.propertyId) {
@@ -135,7 +135,10 @@ export const validateUniqueIdParam = (
     } else if (req.params.applicationId) {
       paramToValidate = { id: req.params.applicationId };
     }
-
+    if (!paramToValidate) {
+      throw new AppError("ID parameter is required", 400);
+    }
+    console.log("Param to validate:", paramToValidate);
     const result = uniqueIdSchema.safeParse(paramToValidate);
     if (!result.success) {
       throw new AppError("Invalid ID", 400);

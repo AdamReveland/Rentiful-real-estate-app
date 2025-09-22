@@ -18,7 +18,7 @@ export const getTenant = async (
   next: NextFunction
 ) => {
   const { cognitoId } = req?.params;
-  const tenant = await tenantService.findTenantById(cognitoId);
+  const tenant = await tenantService.findTenantWithFavorites(cognitoId);
 
   if (!tenant) throw new AppError("Tenant not found", 404);
   res.json(tenant);
