@@ -9,6 +9,7 @@ import { useAppSelector } from "@/state/redux";
 import { Property } from "@/types/prismaTypes";
 import Card from "@/components/Card";
 import React from "react";
+import CardCompact from "@/components/CardCompact";
 
 const Listings = () => {
   const { data: authUser } = useGetAuthUserQuery();
@@ -57,12 +58,6 @@ const Listings = () => {
 
   return (
     <div className="w-full">
-      {/* Debug output for tenant query */}
-      <pre>
-        {tenantLoading && "Loading tenant..."}
-        {tenantError && `Error: ${JSON.stringify(tenantErrorData)}`}
-        {tenant && `Tenant: ${JSON.stringify(tenant, null, 2)}`}
-      </pre>
       <h3 className="text-sm px-4 font-bold">
         {properties.length}{" "}
         <span className="text-gray-700 font-normal">
@@ -86,19 +81,18 @@ const Listings = () => {
                 propertyLink={`/search/${property.id}`}
               />
             ) : (
-              <div>List View - Coming Soon!</div>
-              //   <CardCompact
-              //     key={property.id}
-              //     property={property}
-              //     isFavorite={
-              //       tenant?.favorites?.some(
-              //         (fav: Property) => fav.id === property.id
-              //       ) || false
-              //     }
-              //     onFavoriteToggle={() => handleFavoriteToggle(property.id)}
-              //     showFavoriteButton={!!authUser}
-              //     propertyLink={`/search/${property.id}`}
-              //   />
+              <CardCompact
+                key={property.id}
+                property={property}
+                isFavorite={
+                  tenant?.favorites?.some(
+                    (fav: Property) => fav.id === property.id
+                  ) || false
+                }
+                onFavoriteToggle={() => handleFavoriteToggle(property.id)}
+                showFavoriteButton={!!authUser}
+                propertyLink={`/search/${property.id}`}
+              />
             )
           )}
         </div>

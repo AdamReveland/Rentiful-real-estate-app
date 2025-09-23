@@ -124,7 +124,7 @@ export const api = createApi({
         method: "DELETE",
       }),
       invalidatesTags: (result) => [
-        { type: "Tenants", id: result?.id },
+        { type: "Tenants", id: result?.cognitoId },
         { type: "Properties", id: "LIST" },
       ],
     }),
