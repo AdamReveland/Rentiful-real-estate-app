@@ -6,6 +6,8 @@ import { useGetAuthUserQuery } from "@/state/api";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
+import { setAppRouter } from "@/lib/redirectToSignIn";
+
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const { data: authUser, isLoading: authLoading } = useGetAuthUserQuery();
   const router = useRouter();
@@ -33,6 +35,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       setIsLoading(false);
     }
   }, [authUser, authLoading, router, pathname]);
+
+  useEffect(() => {
+    setAppRouter(router);
+  }, [router]);
 
   if (authLoading || isLoading) return <>Loading...</>;
 

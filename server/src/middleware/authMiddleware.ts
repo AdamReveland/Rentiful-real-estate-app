@@ -66,9 +66,6 @@ const getSigningKey = (kid: string): Promise<string> => {
  * @since 1.0.0
  */
 const verifyToken = async (token: string): Promise<DecodedToken> => {
-  // TEMP: Only check for token expiration
-  // --- Begin commented original logic ---
-  /*
   const decoded = jwt.decode(token, { complete: true }) as any;
   if (!decoded) {
     throw new Error("Invalid token format");
@@ -100,23 +97,6 @@ const verifyToken = async (token: string): Promise<DecodedToken> => {
         }
       }
     );
-  });
-  */
-  // --- End commented original logic ---
-
-  // Only check for token expiration
-  return new Promise((resolve, reject) => {
-    jwt.verify(token, "dummy", (err, decoded) => {
-      if (err && err.name === "TokenExpiredError") {
-        reject(err);
-      } else if (err) {
-        // Ignore other errors for this test
-        resolve({} as DecodedToken);
-      } else {
-        // If not expired, treat as valid for this test
-        resolve(decoded as DecodedToken);
-      }
-    });
   });
 };
 
@@ -186,9 +166,13 @@ export const authMiddleware = (allowedRoles: string[]) => {
       console.log("allowed roles:", allowedRoles);
       // Check if user has required role or is in required groups
       next();
-    } catch (error) {
+    } catch (error: any) {
+      if (error.name === "TokenExpiredError") {
+        res.status(401).json({ message: "Token has expired" });
+        return;
+      }
       console.error("Token verification error:", error);
-      res.status(401).json({ message: "Invalid or expired token" });
+      res.status(401).json({ message: "Invalid token" });
       return;
     }
   };

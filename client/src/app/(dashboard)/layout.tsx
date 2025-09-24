@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { useGetAuthUserQuery } from "@/state/api";
 import { usePathname, useRouter } from "next/navigation";
 import Navbar from "@/components/navbar";
+import { setAppRouter } from "@/lib/redirectToSignIn";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   // TODO : add frontend route protection based on user role
@@ -14,6 +15,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    setAppRouter(router);
+  }, [router]);
 
   useEffect(() => {
     // Wait until the auth status is resolved before doing anything.

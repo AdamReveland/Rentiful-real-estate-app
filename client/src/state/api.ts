@@ -1,21 +1,46 @@
 import { cleanParams, createNewUserInDatabase, withToast } from "@/lib/utils";
 import { Tenant, Manager, Property } from "@/types/prismaTypes";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
+import { fetchAuthSession, getCurrentUser, signOut } from "aws-amplify/auth";
 import { FiltersState } from ".";
+import { redirectToSignIn } from "@/lib/redirectToSignIn";
+
+// baseQuery with auth headers
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
+  prepareHeaders: async (headers) => {
+    const session = await fetchAuthSession();
+    const { accessToken } = session.tokens ?? {};
+    if (accessToken) {
+      headers.set("Authorization", `Bearer ${accessToken}`);
+    }
+    return headers;
+  },
+});
+
+// wrapper with interceptor
+const baseQueryWithInterceptor: typeof rawBaseQuery = async (
+  args,
+  api,
+  extraOptions
+) => {
+  const result = await rawBaseQuery(args, api, extraOptions);
+
+  if (result.error && result.error.status === 401) {
+    // 🔑 logout user if unauthorized
+    try {
+      await signOut({ global: true });
+      redirectToSignIn();
+    } catch (err) {
+      console.error("Failed to sign out after 401:", err);
+    }
+  }
+
+  return result;
+};
 
 export const api = createApi({
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
-    prepareHeaders: async (headers) => {
-      const session = await fetchAuthSession();
-      const { accessToken } = session.tokens ?? {};
-      if (accessToken) {
-        headers.set("Authorization", `Bearer ${accessToken}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithInterceptor,
   reducerPath: "api",
   tagTypes: ["Tenants", "Managers", "Properties"],
   endpoints: (build) => ({
