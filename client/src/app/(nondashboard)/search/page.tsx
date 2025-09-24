@@ -28,13 +28,14 @@ const SearchPage = () => {
         } else {
           acc[key] = value === "any" ? null : value;
         }
-
+        console.log("acc:", acc);
         return acc;
       },
       {}
     );
 
     const cleanedFilters = cleanParams(initialFilters);
+    console.log("Cleaned Filters from URL:", cleanedFilters);
     dispatch(setFilters(cleanedFilters));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

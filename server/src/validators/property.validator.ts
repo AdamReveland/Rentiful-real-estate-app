@@ -95,7 +95,14 @@ export const propertyFilterSchema = z.object({
   propertyType: z
     .union([
       z.literal("any"),
-      z.enum(["Rooms", "Tinyhouse", "Apartment", "Villa"]),
+      z.enum([
+        "Rooms",
+        "Tinyhouse",
+        "Apartment",
+        "Villa",
+        "Townhouse",
+        "Cottage",
+      ]),
     ])
     .optional(),
   squareFeetMin: z

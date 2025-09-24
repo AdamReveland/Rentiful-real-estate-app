@@ -4,6 +4,7 @@ import {
   setViewMode,
   toggleFiltersFullOpen,
 } from "@/state";
+import { useEffect } from "react";
 import { useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -32,6 +33,11 @@ const FiltersBar = () => {
   );
   const viewMode = useAppSelector((state) => state.global.viewMode);
   const [searchInput, setSearchInput] = useState(filters.location);
+
+  // Sync local state with global state when filters.location changes
+  useEffect(() => {
+    setSearchInput(filters.location);
+  }, [filters.location]);
 
   const updateURL = debounce((newFilters: FiltersState) => {
     const cleanFilters = cleanParams(newFilters);
@@ -91,6 +97,11 @@ const FiltersBar = () => {
             coordinates: [lng, lat],
           })
         );
+        updateURL({
+          ...filters,
+          location: searchInput,
+          coordinates: [lng, lat],
+        });
       }
     } catch (err) {
       console.error("Error search location:", err);
