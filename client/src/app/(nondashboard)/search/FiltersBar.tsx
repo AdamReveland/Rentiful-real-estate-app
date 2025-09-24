@@ -78,7 +78,6 @@ const FiltersBar = () => {
     updateURL(newFilters);
   };
 
-  // TODO: update URL
   const handleLocationSearch = async () => {
     try {
       const response = await fetch(
