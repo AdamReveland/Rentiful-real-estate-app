@@ -6,7 +6,6 @@ import { DecodedToken } from "../types/auth.types";
 /**
  * Extends Express Request interface to include user authentication data
  */
-// TODO:handle token expiration and refresh
 declare global {
   namespace Express {
     interface Request {
