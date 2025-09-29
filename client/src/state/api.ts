@@ -42,7 +42,7 @@ const baseQueryWithInterceptor: typeof rawBaseQuery = async (
 export const api = createApi({
   baseQuery: baseQueryWithInterceptor,
   reducerPath: "api",
-  tagTypes: ["Tenants", "Managers", "Properties"],
+  tagTypes: ["Tenants", "Managers", "Properties", "PropertyDetails"],
   endpoints: (build) => ({
     getAuthUser: build.query<User, void>({
       queryFn: async (_, _queryApi, _extraoptions, fetchWithBQ) => {
@@ -191,6 +191,11 @@ export const api = createApi({
         });
       },
     }),
+
+    getProperty: build.query<Property, number>({
+      query: (id) => `properties/${id}`,
+      providesTags: (result, error, id) => [{ type: "PropertyDetails", id }],
+    }),
   }),
 });
 
@@ -202,4 +207,5 @@ export const {
   useGetTenantQuery,
   useAddFavoritePropertyMutation,
   useRemoveFavoritePropertyMutation,
+  useGetPropertyQuery,
 } = api;

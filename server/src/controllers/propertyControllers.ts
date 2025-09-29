@@ -61,14 +61,27 @@ export const getProperty = async (
   res: Response
 ): Promise<void> => {
   try {
-    const { id } = req.params;
-    const property = await propertyService.findPropertyById(Number(id));
+    const { propertyId } = req.params;
 
-    if (property) {
-      const propertyWithCoordinates =
-        await propertyService.getPropertyWithCoordinates(property);
-      res.json(propertyWithCoordinates);
+    if (!propertyId) {
+      throw new AppError("Property ID is required", 400);
     }
+
+    const id = Number(propertyId);
+
+    if (isNaN(id)) {
+      throw new AppError("Invalid property ID", 400);
+    }
+
+    const property = await propertyService.findPropertyById(id);
+
+    if (!property) {
+      throw new AppError("Property not found", 404);
+    }
+
+    const propertyWithCoordinates =
+      await propertyService.getPropertyWithCoordinates(property);
+    res.json(propertyWithCoordinates);
   } catch (error: any) {
     throw new AppError(`Failed to get property: ${error.message}`, 500);
   }
