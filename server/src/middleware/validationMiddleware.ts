@@ -99,6 +99,7 @@ export const validateCognitoIdParam = (
   next: NextFunction
 ) => {
   const paramToValidate = { cognitoId: req.params.cognitoId };
+  console.log("Param to validate cognito id:", paramToValidate);
   const result = cognitoIdParamSchema.safeParse(paramToValidate);
   if (!result.success) {
     throw new AppError("Invalid ID", 400);
@@ -138,7 +139,6 @@ export const validateUniqueIdParam = (
     if (!paramToValidate) {
       throw new AppError("ID parameter is required", 400);
     }
-    console.log("Param to validate:", paramToValidate);
     const result = uniqueIdSchema.safeParse(paramToValidate);
     if (!result.success) {
       throw new AppError("Invalid ID", 400);

@@ -1,5 +1,5 @@
 import { cleanParams, createNewUserInDatabase, withToast } from "@/lib/utils";
-import { Tenant, Manager, Property } from "@/types/prismaTypes";
+import { Tenant, Manager, Property, Lease, Payment } from "@/types/prismaTypes";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { fetchAuthSession, getCurrentUser, signOut } from "aws-amplify/auth";
 import { FiltersState } from ".";
@@ -42,7 +42,14 @@ const baseQueryWithInterceptor: typeof rawBaseQuery = async (
 export const api = createApi({
   baseQuery: baseQueryWithInterceptor,
   reducerPath: "api",
-  tagTypes: ["Tenants", "Managers", "Properties", "PropertyDetails"],
+  tagTypes: [
+    "Tenants",
+    "Managers",
+    "Properties",
+    "PropertyDetails",
+    "Leases",
+    "Payments",
+  ],
   endpoints: (build) => ({
     getAuthUser: build.query<User, void>({
       queryFn: async (_, _queryApi, _extraoptions, fetchWithBQ) => {
@@ -154,6 +161,17 @@ export const api = createApi({
       ],
     }),
 
+    getCurrentResidences: build.query<Property[], string>({
+      query: (cognitoId) => `tenants/residences/${cognitoId}`,
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ id }) => ({ type: "Properties" as const, id })),
+              { type: "Properties", id: "LIST" },
+            ]
+          : [{ type: "Properties", id: "LIST" }],
+    }),
+
     // property related endpoints
     getProperties: build.query<
       Property[],
@@ -196,6 +214,17 @@ export const api = createApi({
       query: (id) => `properties/${id}`,
       providesTags: (result, error, id) => [{ type: "PropertyDetails", id }],
     }),
+
+    // lease related enpoints
+    getLeases: build.query<Lease[], number>({
+      query: () => "leases",
+      providesTags: ["Leases"],
+    }),
+
+    getPayments: build.query<Payment[], number>({
+      query: (leaseId) => `leases/${leaseId}/payments`,
+      providesTags: ["Payments"],
+    }),
   }),
 });
 
@@ -208,4 +237,7 @@ export const {
   useAddFavoritePropertyMutation,
   useRemoveFavoritePropertyMutation,
   useGetPropertyQuery,
+  useGetCurrentResidencesQuery,
+  useGetLeasesQuery,
+  useGetPaymentsQuery,
 } = api;

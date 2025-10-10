@@ -5,7 +5,7 @@ import { validateUniqueIdParam } from "../middleware/validationMiddleware";
 
 const router = express.Router();
 
-router.get("/", [authMiddleware(["manager"])], getLeases);
+router.get("/", [authMiddleware(["manager", "tenant"])], getLeases);
 router.get(
   "/:leaseId/payments",
   [authMiddleware(["manager", "tenant"]), validateUniqueIdParam],

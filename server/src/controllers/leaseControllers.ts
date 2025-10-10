@@ -20,13 +20,13 @@ export const getLeasePayments = async (
   res: Response
 ): Promise<void> => {
   try {
-    const { id } = req.params;
-    const lease = await leaseService.findLeaseById(id);
+    const { leaseId } = req.params;
+    const lease = await leaseService.findLeaseById(leaseId);
     if (!lease) {
       throw new AppError("Lease not found", 404);
     }
     // Fetch payments related to the lease
-    const payments = await paymentService.getPaymentsByLeaseId(id);
+    const payments = await paymentService.getPaymentsByLeaseId(leaseId);
     res.json(payments);
   } catch (error: any) {
     throw new AppError(`Error retrieving payments: ${error.message}`, 500);
