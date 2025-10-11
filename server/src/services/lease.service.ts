@@ -24,3 +24,20 @@ export const getLeases = async (): Promise<
 export const findLeaseById = (id: string) => {
   return prisma.lease.findUnique({ where: { id: Number(id) } });
 };
+
+export const getLeasesByPropertyId = async (
+  propertyId: number
+): Promise<(Lease & { tenant: Tenant; property: Property })[]> => {
+  try {
+    const leases = await prisma.lease.findMany({
+      where: { propertyId },
+      include: {
+        tenant: true,
+        property: true,
+      },
+    });
+    return leases;
+  } catch (error: any) {
+    throw new AppError(`Error retrieving leases: ${error.message}`, 500);
+  }
+};

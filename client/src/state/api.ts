@@ -115,6 +115,17 @@ export const api = createApi({
       invalidatesTags: (result) => [{ type: "Managers", id: result?.id }],
     }),
 
+    getManagerProperties: build.query<Property[], string>({
+      query: (cognitoId) => `managers/properties/${cognitoId}`,
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ id }) => ({ type: "Properties" as const, id })),
+              { type: "Properties", id: "LIST" },
+            ]
+          : [{ type: "Properties", id: "LIST" }],
+    }),
+
     // tenant related endpoints
     getTenant: build.query<Tenant, string>({
       query: (cognitoId) => `tenants/${cognitoId}`,
@@ -225,6 +236,11 @@ export const api = createApi({
       query: (leaseId) => `leases/${leaseId}/payments`,
       providesTags: ["Payments"],
     }),
+
+    getPropertyLeases: build.query<Lease[], number>({
+      query: (propertyId) => `properties/leases${propertyId}/`,
+      providesTags: ["Leases"],
+    }),
   }),
 });
 
@@ -240,4 +256,6 @@ export const {
   useGetCurrentResidencesQuery,
   useGetLeasesQuery,
   useGetPaymentsQuery,
+  useGetManagerPropertiesQuery,
+  useGetPropertyLeasesQuery,
 } = api;

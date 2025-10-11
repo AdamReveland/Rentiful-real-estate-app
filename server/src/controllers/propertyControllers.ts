@@ -7,6 +7,8 @@ import { S3Client } from "@aws-sdk/client-s3";
 import { Location } from "@prisma/client";
 import { Upload } from "@aws-sdk/lib-storage";
 import axios from "axios";
+import * as leaseService from "../services/lease.service";
+import { getLeasesByPropertyId } from "./../services/lease.service";
 
 const prisma = new PrismaClient();
 
@@ -125,5 +127,25 @@ export const createProperty = async (
     res.status(201).json(newProperty);
   } catch (err: any) {
     throw new AppError(`Failed to create property: ${err.message}`, 500);
+  }
+};
+
+export const getLeases = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { propertyId } = req.params;
+
+    if (!propertyId) {
+      throw new AppError("Property Not Found", 404);
+    }
+
+    const leases = await leaseService.getLeasesByPropertyId(Number(propertyId));
+
+    if (!leases) {
+      throw new AppError("No Leases found for this property", 404);
+    }
+
+    res.status(200).json(leases);
+  } catch (err: any) {
+    throw new AppError(`Failed to create lease: ${err.message}`, 500);
   }
 };

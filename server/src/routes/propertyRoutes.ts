@@ -10,6 +10,7 @@ import { validate } from "uuid";
 import {
   validateData,
   validateQuery,
+  validateUniqueIdParam,
 } from "../middleware/validationMiddleware";
 import {
   createPropertySchema,
@@ -33,5 +34,9 @@ router.post(
   upload.array("photos"),
   createProperty
 );
+router.get("/leases/:propertyId", [
+  authMiddleware(["manager"]),
+  validateUniqueIdParam,
+]);
 
 export default router;
