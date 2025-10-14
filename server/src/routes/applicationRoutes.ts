@@ -7,6 +7,7 @@ import {
 } from "../controllers/applicationControllers";
 import {
   validateData,
+  validateQuery,
   validateUniqueIdParam,
 } from "../middleware/validationMiddleware";
 import {
@@ -33,7 +34,10 @@ router.put(
 );
 router.get(
   "/",
-  [authMiddleware(["manager", "tenant"]), validateData(applicationQuerySchema)],
+  [
+    authMiddleware(["manager", "tenant"]),
+    validateQuery(applicationQuerySchema),
+  ],
   listApplications
 );
 
