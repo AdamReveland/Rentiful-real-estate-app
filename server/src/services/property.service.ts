@@ -314,7 +314,7 @@ export const createLocation = async (locationData: {
  */
 export const createProperty = async (
   propertyData: any,
-  photoUrls: string[],
+  // photoUrls: string[],
   locationId: number,
   managerCognitoId: string
 ): Promise<any> => {
@@ -322,7 +322,7 @@ export const createProperty = async (
     return await prisma.property.create({
       data: {
         ...propertyData,
-        photoUrls,
+        // photoUrls,
         locationId,
         managerCognitoId,
         amenities:

@@ -36,6 +36,7 @@ export function validateData(schema: z.ZodObject<any, any>) {
       } else if (error instanceof AppError) {
         throw error; // Re-throw AppError as-is
       } else {
+        console.log("Validating request body:", req.body);
         console.error("Unexpected validation error:", error);
         throw new AppError("Internal Server Error", 500);
       }

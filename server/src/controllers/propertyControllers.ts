@@ -105,7 +105,7 @@ export const createProperty = async (
       ...propertyData
     } = req.body;
 
-    const photoUrls = await propertyService.getPhotoUrls(files);
+    // const photoUrls = await propertyService.getPhotoUrls(files);
 
     // create location
     const location = await propertyService.createLocation({
@@ -119,7 +119,6 @@ export const createProperty = async (
     // create property
     const newProperty = await propertyService.createProperty(
       propertyData,
-      photoUrls,
       location.id,
       managerCognitoId
     );

@@ -30,8 +30,9 @@ router.get(
 router.get("/:propertyId", authMiddleware(["manager", "tenant"]), getProperty);
 router.post(
   "/",
-  [authMiddleware(["manager"]), validateData(createPropertySchema)],
+  authMiddleware(["manager"]),
   upload.array("photos"),
+  validateData(createPropertySchema),
   createProperty
 );
 router.get("/leases/:propertyId", [
