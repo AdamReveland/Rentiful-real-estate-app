@@ -79,24 +79,28 @@ export const updateApplicationStatus = async (
   res: Response
 ): Promise<void> => {
   try {
-    const { id } = req.params;
+    const { applicationId } = req.params;
     const { status } = req.body;
 
-    const application = await applicationService.findApplicationById(id);
+    const application = await applicationService.findApplicationById(
+      applicationId
+    );
 
     if (!application) {
       throw new AppError(`Application not found`, 404);
     }
 
     if (status === "Approved") {
-      await applicationService.approveApplication(id, application);
+      await applicationService.approveApplication(applicationId, application);
     } else {
       // Update the application status (for both "Denied" and other statuses)
-      await applicationService.updateApplicationStatus(id, status);
+      await applicationService.updateApplicationStatus(applicationId, status);
     }
 
     // Respond with the updated application details
-    const updatedApplication = await applicationService.findApplicationById(id);
+    const updatedApplication = await applicationService.findApplicationById(
+      applicationId
+    );
 
     res.json(updatedApplication);
   } catch (error: any) {
