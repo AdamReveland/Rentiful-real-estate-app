@@ -4,6 +4,7 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import rateLimit from "express-rate-limit";
 /* ROUTE IMPORT */
 import tenantRoutes from "./routes/tenantsRoutes";
 import managerRoutes from "./routes/managersRoutes";
@@ -23,6 +24,16 @@ app.use(morgan("common"));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cors());
+// rate limiter
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limiting each IP to 100 requests per 15 minutes
+  message: "Too many requests from this IP, please try again after 15 minutes",
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use(limiter);
 
 /* ROUTES */
 app.use("/tenants", authMiddleware(["tenant"]), tenantRoutes);
