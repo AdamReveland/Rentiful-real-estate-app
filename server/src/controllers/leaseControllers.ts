@@ -25,7 +25,7 @@ export const getLeasePayments = async (
     if (!lease) {
       throw new AppError("Lease not found", 404);
     }
-    // Fetch payments related to the lease
+    // Fetching payments related to the lease
     const payments = await paymentService.getPaymentsByLeaseId(leaseId);
     res.json(payments);
   } catch (error: any) {

@@ -3,8 +3,6 @@ import { AppError } from "../middleware/errorHandler";
 
 const prisma = new PrismaClient();
 
-// #TODO: Set typeS properly - return types and prop types
-// #TODO: go through the SQL and learn from it
 export const getLeases = async (): Promise<
   (Lease & { tenant: Tenant; property: Property })[]
 > => {

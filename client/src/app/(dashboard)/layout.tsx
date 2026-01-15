@@ -10,7 +10,6 @@ import Navbar from "@/components/navbar";
 import { setAppRouter } from "@/lib/redirectToSignIn";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  // TODO : add frontend route protection based on user role
   const { data: authUser, isLoading: authLoading } = useGetAuthUserQuery();
   const router = useRouter();
   const pathname = usePathname();
@@ -21,7 +20,6 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   }, [router]);
 
   useEffect(() => {
-    // Wait until the auth status is resolved before doing anything.
     if (authLoading) {
       return;
     }
@@ -41,7 +39,6 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         setIsLoading(false);
       }
     } else {
-      // If there's no user, we are done loading.
       setIsLoading(false);
     }
   }, [authUser, authLoading, router, pathname]);

@@ -128,8 +128,7 @@ export const createApplicationWithLease = async (
   Application & { property: Property; tenant: Tenant; lease: Lease | null }
 > => {
   return await prisma.$transaction(async (prisma) => {
-    // Create lease first
-    //TODO : check if theres a necessity to create a lease if the application is just created and not approved
+    // Creating lease first
     const lease = await prisma.lease.create({
       data: {
         startDate: new Date(), // Today
@@ -145,7 +144,7 @@ export const createApplicationWithLease = async (
       },
     });
 
-    // Then create application with lease connection
+    // Then creating application with lease connection
     const application = await prisma.application.create({
       data: {
         applicationDate: new Date(applicationData.applicationDate),
@@ -192,7 +191,7 @@ export const approveApplication = async (
   }
 ): Promise<Lease> => {
   return await prisma.$transaction(async (prisma) => {
-    // Create lease
+    // Creating lease
     const newLease = await prisma.lease.create({
       data: {
         startDate: new Date(),
@@ -204,7 +203,7 @@ export const approveApplication = async (
       },
     });
 
-    // Update the property to connect the tenant
+    // Updating the property to connect the tenant
     await prisma.property.update({
       where: { id: application.propertyId },
       data: {
@@ -214,7 +213,7 @@ export const approveApplication = async (
       },
     });
 
-    // Update the application with the new lease ID
+    // Updating the application with the new lease ID
     await prisma.application.update({
       where: { id: Number(applicationId) },
       data: { status: "Approved", leaseId: newLease.id },
@@ -240,13 +239,13 @@ export const updateApplicationStatus = async (
   | null
 > => {
   try {
-    // Update the application status
+    // Updating the application status
     await prisma.application.update({
       where: { id: Number(applicationId) },
       data: { status },
     });
 
-    // Return the updated application with all related data
+    // Returning the updated application with all related data
     return await prisma.application.findUnique({
       where: { id: Number(applicationId) },
       include: {

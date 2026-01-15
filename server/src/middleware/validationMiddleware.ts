@@ -34,7 +34,7 @@ export function validateData(schema: z.ZodObject<any, any>) {
         );
         throw new AppError(`Invalid data: ${errorMessages.join(", ")}`, 400);
       } else if (error instanceof AppError) {
-        throw error; // Re-throw AppError as-is
+        throw error; // Re-throwing AppError as-is
       } else {
         console.log("Validating request body:", req.body);
         console.error("Unexpected validation error:", error);
@@ -72,7 +72,7 @@ export function validateQuery(schema: z.ZodObject<any, any>) {
           400
         );
       } else if (error instanceof AppError) {
-        throw error; // Re-throw AppError as-is
+        throw error; // Re-throwing AppError as-is
       } else {
         console.error("Unexpected query validation error:", error);
         throw new AppError("Internal Server Error", 500);

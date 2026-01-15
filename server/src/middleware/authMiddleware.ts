@@ -126,10 +126,10 @@ export const authMiddleware = (allowedRoles: string[]) => {
     const token = authHeader.split(" ")[1];
 
     try {
-      // Verify the token with AWS Cognito
+      // Verifying the token with AWS Cognito
       const decoded = await verifyToken(token);
 
-      // Check token use (should be 'access' for API calls)
+      // Checking token use (should be 'access' for API calls)
       if (decoded.token_use !== "access") {
         res
           .status(401)
@@ -137,7 +137,7 @@ export const authMiddleware = (allowedRoles: string[]) => {
         return;
       }
 
-      // Extract user information
+      // Extracting user information
       const userGroups = decoded["cognito:groups"] || [];
       const hasGroupAccess = userGroups.some((group) =>
         allowedRoles.includes(group.toLowerCase())
@@ -163,7 +163,7 @@ export const authMiddleware = (allowedRoles: string[]) => {
 
       console.log("user role:", userRole.toLowerCase());
       console.log("allowed roles:", allowedRoles);
-      // Check if user has required role or is in required groups
+      // Checking if user has required role or is in required groups
       next();
     } catch (error: any) {
       if (error.name === "TokenExpiredError") {

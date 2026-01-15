@@ -93,11 +93,11 @@ export const updateApplicationStatus = async (
     if (status === "Approved") {
       await applicationService.approveApplication(applicationId, application);
     } else {
-      // Update the application status (for both "Denied" and other statuses)
+      // Updating the application status (for both "Denied" and other statuses)
       await applicationService.updateApplicationStatus(applicationId, status);
     }
 
-    // Respond with the updated application details
+    // Responding with the updated application details
     const updatedApplication = await applicationService.findApplicationById(
       applicationId
     );
